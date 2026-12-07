@@ -193,12 +193,12 @@ def section(context, name: str, start: int | None = None, end: int | None = None
         context.reportError(f'Section already defined: "{name}"')
     elif name not in context.sections and start is None:
         context.reportError(f'New section needs a start: "{name}"')
+    elif end is not None: # a new section, with an end
+        context.sectionEnds[name] = end
     if context.currentSection is not None: # the section switched from ends here, for now
         context.sections[context.currentSection] = range(context.sections[context.currentSection].start, context.currentAddress)
     context.currentSection = name
     context.currentAddress = context.sections.setdefault(name, range(start or 0, start or 0)).stop
-    if end is not None:
-        context.sectionEnds[name] = end
 
 
 @directive('align')

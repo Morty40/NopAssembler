@@ -1027,6 +1027,14 @@ class TestAssemble(unittest.TestCase):
              '.byte 3\n',             'test.asm:6: warning: $1001 is overwritten ($02 to $03)'), # within the end
         ])
 
+    def testSectionDefinedOnce(self):
+        """An end given to a section already defined is an error, and doesn't become its end."""
+        context = self._assembleForTarget('.section "x", $1000\n'
+                                          '.section "x", end=$1001\n'
+                                          '.byte 1, 2\n')
+        self.assertEqual(len(context.errors), 1)
+        self.assertIn('error: Section already defined: "x"', context.errors[0])
+
     def testSectionInImportedFile(self):
         """An imported file continues the sections of the file that imports it."""
         with tempfile.TemporaryDirectory() as directory:
