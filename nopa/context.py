@@ -185,6 +185,7 @@ class Context:
         self.zpAddress = 2 # the next free zero page address, for zp(): $0 and $1 are reserved
         self.sections: dict[str, range] = {} # section name: its addresses, from where it starts to where it continues
         self.currentSection: str | None = None # the name given to the last .section
+        self.sectionEnds: dict[str, int] = {} # section name: the address it ends before, for a section given an end
         self.generatorCounts: dict[str, int] = {} # generator name: calls, gives each call its own local label scope
         self.breakpoints: list[tuple[int, str | None]] = [] # (address, VICE condition or None) for each .break
         self.path = '' # folder of the main source file, for .import and .binary
@@ -258,7 +259,13 @@ class Context:
         """Store a byte at the current address, and advance the address."""
         address = self.currentAddress
 
-        if address >= 0 and address <= 0xffff:
+        if address < 0 or address > 0xffff:
+            self.reportError(f'Destination memory address out of range: ${address:x}')
+
+        elif address >= self.sectionEnds.get(self.currentSection, 0x10000):
+            self.reportError(f'Past the end of section "{self.currentSection}": ${address:04x}')
+
+        else:
 
             if address in self.memory:
                 oldValue = self.memory[address]
@@ -267,9 +274,6 @@ class Context:
             # store value in memory, and advance to next memory location
             self.memory[address] = value
             self.currentAddress += 1
-
-        else:
-            self.reportError(f'Destination memory address out of range: ${address:x}')
 
     def storeWord(self, value: int):
         """Store a 16-bit word, low byte first."""

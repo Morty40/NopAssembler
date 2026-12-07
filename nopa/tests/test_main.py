@@ -427,13 +427,14 @@ class TestMain(unittest.TestCase):
 
     def testMemoryUseSections(self):
         """After the range, the range of each section, in the order they are first used: one range for a section
-        continued later, and up to the current address for the section active at the end. An empty one is left out."""
+        continued later, and up to the current address for the section active at the end, with its size if it has an end.
+        An empty one is left out."""
         with tempfile.TemporaryDirectory() as directory:
             asmFile = os.path.join(directory, 'a.asm')
             with open(asmFile, 'w') as f:
                 f.write('.section "code", $1000\n'
                         'lda #1\n'
-                        '.section "data", $2000\n'
+                        '.section "data", $2000, $2100\n'
                         '.byte 1, 2, 3\n'
                         '.section "code"\n'
                         'rts\n'
@@ -445,7 +446,7 @@ class TestMain(unittest.TestCase):
             printMemoryUse(context)
         self.assertEqual(output.getvalue().splitlines()[:4], ['Memory: $1000-$2003 (4100 bytes)',
                                                               'Section: code $1000-$1002 (3 bytes)',
-                                                              'Section: data $2000-$2003 (4 bytes)',
+                                                              'Section: data $2000-$2003 (4 of 256 bytes)',
                                                               'Pages: 0 full, 2 partial'])
 
     def _prgFile(self, directory: str) -> str:
