@@ -4,6 +4,12 @@ What's new in Nop Assembler.
 
 ## [Unreleased]
 
+### Added
+- an optional end address for `.section`, e.g. `.section "music", $1000, $2000`, which is exclusive, so storing a byte at the end or beyond is an error
+
+### Changed
+- `.section`'s address is named `start`, e.g. `.section "music", start=$1000, end=$2000`, and a section is defined only once, by its start and end, so a later `.section` can't give it an end either
+
 ## [0.2.0] - 2026-11-23
 
 ### Added

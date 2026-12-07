@@ -82,7 +82,7 @@ nopa --version
 
 For example, `nopa game.asm -t c64 -D NTSC -D 'START=$c000' -o game.prg` defines `NTSC` as `True` and `START` as `$c000`. The value is an expression, as in an assignment. Put it in single quotes when it has a `$` or spaces, so the shell keeps it as it is.
 
-The output file is only written when there are no errors. Errors and warnings are printed to stderr with file name and line number, and the exit code is 1 on errors. After a successful assembly, Nop Assembler prints the memory range used, the range of each [section](https://github.com/Morty40/NopAssembler#section), and a map of the 256 memory pages.
+The output file is only written when there are no errors. Errors and warnings are printed to stderr with file name and line number, and the exit code is 1 on errors. After a successful assembly, Nop Assembler prints the memory range used, the range of each [section](https://github.com/Morty40/NopAssembler#section), with how much of it is used when it has an end, and a map of the 256 memory pages.
 
 The `.prg` file starts with the 2-byte load address (the lowest address used), followed by every byte up to the highest address used. Gaps are filled with zeros. A `bin` file is the same, without the load address.
 
@@ -699,10 +699,11 @@ Advances the current address to the next multiple of `boundary`. Use `.align 256
 
 #### .section
 ```
-.section "name", address
+.section "name", start
+.section "name", start, end
 .section "name"
 ```
-Switches to a named section, which has its own current address. A new section starts at the address, and an existing one continues where it stopped. Code and data can then be written side by side, also in different files, and stored in separate areas of memory. Here each routine is next to its own sprite, and the sprites are stored together at `$2000`, one after the other:
+Switches to a named section, which has its own current address. A new section is defined by its start, and an existing one continues where it stopped. Code and data can then be written side by side, also in different files, and stored in separate areas of memory. Here each routine is next to its own sprite, and the sprites are stored together at `$2000`, one after the other:
 
 ```
             .section "sprites", $2000
@@ -726,7 +727,13 @@ enemySprite:
             .binary "enemy.spr"     ; 64 bytes
 ```
 
-Only the first use of a section gives its address, so the main file can set out the memory layout, and imported files just name the sections. The section stays current until the next `.section`. Labels and local labels work across sections as usual.
+A section is defined only once, by its first use, so the main file can set out the memory layout, and imported files just name the sections. The section stays current until the next `.section`. Labels and local labels work across sections as usual.
+
+A section without an end is open. The end is exclusive, so `.section "music", $1000, $2000` can use `$1000`-`$1fff`, and storing a byte at `$2000` or beyond is an error. The memory use printed after assembly shows how much of such a section is used:
+
+```
+Section: music $1000-$14af (1200 of 4096 bytes)
+```
 
 Sections are stored in one output file, with any gaps between them as 0.
 

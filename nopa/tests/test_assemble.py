@@ -974,6 +974,18 @@ class TestAssemble(unittest.TestCase):
             ('.byte 1\n'
              '.section "a", $2000\n'
              '.byte 2\n',    {0x1000: 1, 0x2000: 2}),  # code before the first section
+            ('.section "a", $2000, $2002\n'
+             '.byte 1\n'
+             '.section "b", $3000\n'
+             '.byte 3\n'
+             '.section "a"\n'
+             '.byte 2\n',    {0x2000: 1, 0x2001: 2, 0x3000: 3}), # an end, which is exclusive, so up to $2001
+            ('.section "a", start=$2000, end=$2002\n'
+             '.byte 1, 2\n',  {0x2000: 1, 0x2001: 2}),             # by name
+            ('.section "a", $2000, $2001\n'
+             '.byte 1\n'
+             '.section "b", $2001\n'
+             '.byte 2, 3\n', {0x2000: 1, 0x2001: 2, 0x2002: 3}), # the end of one section doesn't limit another
         ]:
             with self.subTest(source=source):
                 context = self._assembleForTarget(source)
@@ -981,20 +993,38 @@ class TestAssemble(unittest.TestCase):
                 self.assertEqual(context.memory, expected)
 
     def testSectionMessages(self):
-        """A new section needs an address, and only a new section can have one."""
+        """A new section needs a start, a section is defined only once, with a start and maybe an end, and nothing can be stored at or past its end."""
         self._assertMessages([
-            ('.section "x"\n',        'test.asm:1: error: New section needs an address: "x"'),
+            ('.section "x"\n',        'test.asm:1: error: New section needs a start: "x"'),
             ('.section "x", $1000\n'
-             '.section "x", $2000\n', 'test.asm:2: error: Section already has an address: "x"'),
+             '.section "x", $2000\n', 'test.asm:2: error: Section already defined: "x"'),
             ('.section "x", $1000\n'
              '.section "y", $2000\n'
-             '.section "x", $3000\n', 'test.asm:3: error: Section already has an address: "x"'),
+             '.section "x", $3000\n', 'test.asm:3: error: Section already defined: "x"'),
             ('.section 5, $1000\n',   'test.asm:1: error: Invalid directive: .section 5,0x1000'),
             ('.section\n',            'test.asm:1: error: Invalid directive: .section'),
             ('.section "a", $1000\n'
              '.byte 1, 1, 1\n'
              '.section "b", $1002\n'
              '.byte 2\n',             'test.asm:4: warning: $1002 is overwritten ($01 to $02)'),
+            ('.section "x", $1000\n'
+             '.section "x", $1000, $2000\n', 'test.asm:2: error: Section already defined: "x"'),
+            ('.section "x", $1000\n'
+             '.section "x", end=$2000\n', 'test.asm:2: error: Section already defined: "x"'),
+            ('.section "x", end=$2000\n', 'test.asm:1: error: New section needs a start: "x"'),
+            ('.section "a", $1000, $1002\n'
+             '.byte 1, 2, 3\n',       'test.asm:2: error: Past the end of section "a": $1002'),
+            ('.section "a", $1000, $1001\n'
+             '.byte 1\n'
+             '.section "b", $2000\n'
+             '.section "a"\n'
+             '.byte 2\n',             'test.asm:5: error: Past the end of section "a": $1001'), # continued
+            ('.section "a", $1000, $1002\n'
+             '.byte 1\n'
+             '.section "b", $1001\n'
+             '.byte 2\n'
+             '.section "a"\n'
+             '.byte 3\n',             'test.asm:6: warning: $1001 is overwritten ($02 to $03)'), # within the end
         ])
 
     def testSectionInImportedFile(self):

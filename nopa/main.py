@@ -18,7 +18,7 @@ def _byteCount(count: int) -> str:
 
 
 def printMemoryUse(context: Context):
-    """Print the memory range used, the range of each section, and a page map."""
+    """Print the memory range used, the range of each section, out of its size if it has an end, and a page map."""
     memory = context.memory
     if memory:
         first, last = min(memory), max(memory)
@@ -28,7 +28,10 @@ def printMemoryUse(context: Context):
         if name == context.currentSection: # the section active at the end continues to the current address
             section = range(section.start, context.currentAddress)
         if section: # not an empty one
-            print(f'Section: {name} ${section.start:04x}-${section.stop - 1:04x} ({_byteCount(len(section))})')
+            size = _byteCount(len(section))
+            if name in context.sectionEnds: # how much of it is used
+                size = f'{len(section)} of {_byteCount(context.sectionEnds[name] - section.start)}'
+            print(f'Section: {name} ${section.start:04x}-${section.stop - 1:04x} ({size})')
 
     pages = [0] * 256 # the number of bytes used in each page
     for address in memory:

@@ -186,16 +186,19 @@ def org(context, address: int):
 
 
 @directive('section')
-def section(context, name: str, address: int | None = None):
-    """Switch to the named section: a new one starts at the address, an existing one continues where it stopped."""
-    if name in context.sections and address is not None:
-        context.reportError(f'Section already has an address: "{name}"')
-    elif name not in context.sections and address is None:
-        context.reportError(f'New section needs an address: "{name}"')
+def section(context, name: str, start: int | None = None, end: int | None = None):
+    """Switch to the named section: a new one is defined by its start, and its end, if given, which is exclusive,
+    and an existing one continues where it stopped."""
+    if name in context.sections and (start is not None or end is not None):
+        context.reportError(f'Section already defined: "{name}"')
+    elif name not in context.sections and start is None:
+        context.reportError(f'New section needs a start: "{name}"')
     if context.currentSection is not None: # the section switched from ends here, for now
         context.sections[context.currentSection] = range(context.sections[context.currentSection].start, context.currentAddress)
     context.currentSection = name
-    context.currentAddress = context.sections.setdefault(name, range(address or 0, address or 0)).stop
+    context.currentAddress = context.sections.setdefault(name, range(start or 0, start or 0)).stop
+    if end is not None:
+        context.sectionEnds[name] = end
 
 
 @directive('align')
