@@ -18,7 +18,7 @@ def _byteCount(count: int) -> str:
 
 
 def printMemoryUse(context: Context):
-    """Print the memory range used, the range of each section, out of its size if it has an end, and a page map."""
+    """Print the memory range used, the range of each section, and how much of its size is used if it has an end, and a page map."""
     memory = context.memory
     if memory:
         first, last = min(memory), max(memory)
