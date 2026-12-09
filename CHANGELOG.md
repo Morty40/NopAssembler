@@ -5,6 +5,7 @@ What's new in Nop Assembler.
 ## [Unreleased]
 
 ### Added
+- an experimental `kim1` target, for MOS's KIM-1: the monitor's routines, keys, zero page, tape addresses and interrupt vectors, and the registers of the two 6530 RRIOTs
 - an optional end address for `.section`, e.g. `.section "music", $1000, $2000`, which is exclusive, so storing a byte at the end or beyond is an error
 
 ### Changed
