@@ -1,5 +1,5 @@
 """The monitor ROM: the zero page and RAM it uses, its routines, and the keys GETKEY returns.
-The display shows MONITOR_DISPLAY_ADDRESS_LO, _HI and MONITOR_DISPLAY_DATA, as SCANDS does."""
+The display shows the address in MONITOR_DISPLAY_ADDRESS_LO and _HI, then MONITOR_DISPLAY_DATA, as SCANDS does."""
 
 MONITOR_PC_LO              = 0xef   # the registers the monitor saves, and GO restores
 MONITOR_PC_HI              = 0xf0
@@ -35,7 +35,7 @@ MONITOR_ROM_PRTBYT         = 0x1e3b # teletype: print a as two hex digits
 MONITOR_ROM_GETCH          = 0x1e5a # teletype: read a character into a
 MONITOR_ROM_OUTSP          = 0x1e9e # teletype: print a space
 MONITOR_ROM_OUTCH          = 0x1ea0 # teletype: print the character in a
-MONITOR_ROM_AK             = 0x1efe # keypad: a is 0 when a key is pressed
+MONITOR_ROM_AK             = 0x1efe # keypad: a is 0 when no key is pressed
 MONITOR_ROM_SCAND          = 0x1f19 # display MONITOR_DISPLAY_ADDRESS_LO and _HI, and the byte there
 MONITOR_ROM_SCANDS         = 0x1f1f # display MONITOR_DISPLAY_ADDRESS_LO, _HI and MONITOR_DISPLAY_DATA, once
 MONITOR_ROM_KEYIN          = 0x1f40 # keypad: set it up for GETKEY
