@@ -1353,14 +1353,15 @@ class TestAssemble(unittest.TestCase):
         routines = ['RESTOR', 'VECTOR', 'SETMSG', 'LSTNSA', 'TALKSA', 'MEMBOT', 'MEMTOP', 'SCNKEY', 'SETTMO', 'IECIN', 'IECOUT', 'UNTALK',
                     'UNLSTN', 'LISTEN', 'TALK', 'READST', 'SETLFS', 'SETNAM', 'OPEN', 'CLOSE', 'CHKIN', 'CHKOUT', 'CLRCHN', 'CHRIN', 'CHROUT',
                     'LOAD', 'SAVE', 'SETTIM', 'RDTIM', 'STOP', 'GETIN', 'CLALL', 'UDTIM', 'SCREEN', 'PLOT', 'IOBASE']
-        symbols = {target: self._assembleForTarget('nop\n', target).symbols for target in TARGETS}
+        targets = [target for target in TARGETS if target != 'kim1'] # the KIM-1 has a monitor, not a KERNAL
+        symbols = {target: self._assembleForTarget('nop\n', target).symbols for target in targets}
         for routine in routines:
             with self.subTest(routine=routine):
-                addresses = {target: symbols[target][f'KERNAL_ROM_{routine}'] for target in TARGETS}
+                addresses = {target: symbols[target][f'KERNAL_ROM_{routine}'] for target in targets}
                 self.assertEqual(len(set(addresses.values())), 1, addresses)
         self.assertEqual(symbols['c16']['KERNAL_ROM_CHROUT'], 0xffd2)
         self.assertEqual((symbols['c64']['KERNAL_ROM_MEMTOP'], symbols['c64']['KERNAL_ROM_MEMBOT']), (0xff99, 0xff9c))
-        self.assertEqual({target: symbols[target]['KERNAL_ROM'] for target in TARGETS},
+        self.assertEqual({target: symbols[target]['KERNAL_ROM'] for target in targets},
                          {'c64': 0xe000, 'vic20': 0xe000, 'c16': 0xc000, 'plus4': 0xc000, 'c128': 0xc000, 'cx16': 0xc000, 'dtv': 0xe000})
         self.assertEqual({symbols['c16']['KERNAL_ROM_SCINIT'], symbols['c16']['KERNAL_ROM_IOINIT'], symbols['c16']['KERNAL_ROM_RAMTAS']}, {0xff81, 0xff84, 0xff87})
         self.assertNotIn('KERNAL_ROM_SCINIT', symbols['vic20'])                # the VIC-20 table starts at $ff8a
@@ -1438,9 +1439,32 @@ class TestAssemble(unittest.TestCase):
                 self.assertEqual(symbols[name], value)
         self.assertNotIn('VIC_BORDER_COLOR', symbols)
 
+    def testKim1(self):
+        """The KIM-1: the two 6530 RRIOTs' ports and timers, and the monitor's routines, keys, zero page, tape addresses and vectors."""
+        symbols = self._assembleForTarget('nop\n', 'kim1').symbols
+        for name, value in [('RRIOT003_DATA_PORTA', 0x1700), ('RRIOT003_DATA_DIRECTION_PORTA', 0x1701), ('RRIOT003_DATA_PORTB', 0x1702),
+                            ('RRIOT003_DATA_DIRECTION_PORTB', 0x1703), ('RRIOT003_TIMER_DIVIDE1', 0x1704), ('RRIOT003_TIMER_DIVIDE1024', 0x1707),
+                            ('RRIOT003_TIMER_DIVIDE1_INTERRUPT', 0x170c), ('RRIOT003_TIMER_DIVIDE1024_INTERRUPT', 0x170f),
+                            ('RRIOT003_TIMER_COUNT', 0x1706), ('RRIOT003_TIMER_COUNT_INTERRUPT', 0x170e), ('RRIOT003_TIMER_STATUS', 0x1707),
+                            ('RRIOT002_DATA_PORTA', 0x1740), ('RRIOT002_TIMER_STATUS', 0x1747),
+                            ('MONITOR_ROM_DUMPT', 0x1800), ('MONITOR_ROM_LOADT', 0x1873), ('MONITOR_ROM_SAVE', 0x1c00),
+                            ('MONITOR_ROM_RST', 0x1c22), ('MONITOR_ROM_START', 0x1c4f), ('MONITOR_ROM_CRLF', 0x1e2f), ('MONITOR_ROM_PRTBYT', 0x1e3b),
+                            ('MONITOR_ROM_GETCH', 0x1e5a), ('MONITOR_ROM_OUTCH', 0x1ea0), ('MONITOR_ROM_AK', 0x1efe), ('MONITOR_ROM_SCANDS', 0x1f1f),
+                            ('MONITOR_ROM_KEYIN', 0x1f40), ('MONITOR_ROM_GETKEY', 0x1f6a), ('MONITOR_ROM_GETBYT', 0x1f9d), ('MONITOR_ROM_TABLE', 0x1fe7),
+                            ('MONITOR_KEY_AD', 0x10), ('MONITOR_KEY_PC', 0x14), ('MONITOR_KEY_NONE', 0x15),
+                            ('MONITOR_PC_LO', 0xef), ('MONITOR_X', 0xf5), ('MONITOR_DISPLAY_DATA', 0xf9),
+                            ('MONITOR_DISPLAY_ADDRESS_LO', 0xfa), ('MONITOR_DISPLAY_ADDRESS_HI', 0xfb),
+                            ('MONITOR_TAPE_START_LO', 0x17f5), ('MONITOR_TAPE_ID', 0x17f9),
+                            ('MONITOR_NMI_VECTOR', 0x17fa), ('MONITOR_IRQ_VECTOR', 0x17fe), ('PROGRAM_START', 0x0200)]:
+            with self.subTest(name=name):
+                self.assertEqual(symbols[name], value)
+        for name in ['KERNAL_ROM', 'BASIC_START_ADDRESS', 'basic', 'VIC_BORDER_COLOR']:
+            with self.subTest(name=name):
+                self.assertNotIn(name, symbols)
+
     def testCPUDefaultType(self):
         """Each target has its cpu as CPU_DEFAULT_TYPE, which it assembles for unless a cpu is given."""
-        for target, cpu in [('c64', CPU_6502), ('vic20', CPU_6502), ('c16', CPU_6502), ('plus4', CPU_6502), ('c128', CPU_6502), ('cx16', CPU_W65C02), ('dtv', CPU_DTV)]:
+        for target, cpu in [('c64', CPU_6502), ('vic20', CPU_6502), ('c16', CPU_6502), ('plus4', CPU_6502), ('c128', CPU_6502), ('cx16', CPU_W65C02), ('dtv', CPU_DTV), ('kim1', CPU_6502)]:
             with self.subTest(target=target):
                 context = self._assembleForTarget('nop\n', target)
                 self.assertIs(context.symbols['CPU_DEFAULT_TYPE'], cpu)
