@@ -18,7 +18,11 @@ MONITOR_TAPE_END_LO        = 0x17f7 # the address after the last one saved
 MONITOR_TAPE_END_HI        = 0x17f8
 MONITOR_TAPE_ID            = 0x17f9 # $01-$fe, or $00 to load any, $ff to load at MONITOR_TAPE_START_LO and _HI
 MONITOR_NMI_VECTOR         = 0x17fa # the ST key gives an NMI, so this is usually MONITOR_ROM_SAVE
+MONITOR_NMI_VECTOR_LO      = 0x17fa
+MONITOR_NMI_VECTOR_HI      = 0x17fb
 MONITOR_IRQ_VECTOR         = 0x17fe # and brk, so this is usually MONITOR_ROM_SAVE too
+MONITOR_IRQ_VECTOR_LO      = 0x17fe
+MONITOR_IRQ_VECTOR_HI      = 0x17ff
 
 MONITOR_ROM_DUMPT          = 0x1800 # save to tape, from MONITOR_TAPE_START_LO and _HI up to MONITOR_TAPE_END_LO and _HI, as MONITOR_TAPE_ID
 MONITOR_ROM_LOADT          = 0x1873 # load from tape, the program with MONITOR_TAPE_ID

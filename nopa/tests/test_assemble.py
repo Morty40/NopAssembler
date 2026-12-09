@@ -1455,7 +1455,8 @@ class TestAssemble(unittest.TestCase):
                             ('MONITOR_PC_LO', 0xef), ('MONITOR_X', 0xf5), ('MONITOR_DISPLAY_DATA', 0xf9),
                             ('MONITOR_DISPLAY_ADDRESS_LO', 0xfa), ('MONITOR_DISPLAY_ADDRESS_HI', 0xfb),
                             ('MONITOR_TAPE_START_LO', 0x17f5), ('MONITOR_TAPE_ID', 0x17f9),
-                            ('MONITOR_NMI_VECTOR', 0x17fa), ('MONITOR_IRQ_VECTOR', 0x17fe), ('PROGRAM_START', 0x0200)]:
+                            ('MONITOR_NMI_VECTOR', 0x17fa), ('MONITOR_NMI_VECTOR_LO', 0x17fa), ('MONITOR_NMI_VECTOR_HI', 0x17fb),
+                            ('MONITOR_IRQ_VECTOR', 0x17fe), ('MONITOR_IRQ_VECTOR_LO', 0x17fe), ('MONITOR_IRQ_VECTOR_HI', 0x17ff), ('PROGRAM_START', 0x0200)]:
             with self.subTest(name=name):
                 self.assertEqual(symbols[name], value)
         for name in ['KERNAL_ROM', 'BASIC_START_ADDRESS', 'basic', 'VIC_BORDER_COLOR']:
