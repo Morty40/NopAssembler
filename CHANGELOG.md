@@ -5,9 +5,13 @@ What's new in Nop Assembler.
 ## [Unreleased]
 
 ### Added
+- an experimental `kim1` target, for MOS's KIM-1: the monitor's routines, keys, zero page, teletype speed, tape addresses and interrupt vectors, and the registers of the two 6530 RRIOTs
+- `ENCODING_ASCII`, the ASCII text encoding, with all 128 characters, also return and line feed, for text printed on the KIM-1's teletype
+- `ENCODING_DEFAULT`, the target's text encoding, which each pass starts with: ASCII for the `kim1` target, and screen codes for the others and without a target
 - an optional end address for `.section`, e.g. `.section "music", $1000, $2000`, which is exclusive, so storing a byte at the end or beyond is an error
 
 ### Changed
+- `CPU_DEFAULT_TYPE` is renamed `CPU_DEFAULT`, as `ENCODING_DEFAULT` and `VIC_PALETTE_DEFAULT` are named
 - `.section`'s address is named `start`, e.g. `.section "music", start=$1000, end=$2000`, and a section is defined only once, by its start and end, so a later `.section` can't give it an end either
 
 ## [0.2.0] - 2026-11-23
