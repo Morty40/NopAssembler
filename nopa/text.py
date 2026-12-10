@@ -1,9 +1,10 @@
 #! /usr/bin/env python3
-"""Text encodings: screen codes and PETSCII, in upper case and mixed case.
+"""Text encodings: screen codes and PETSCII, in upper case and mixed case, and ASCII.
 
 Screen codes are the values stored in screen memory, and PETSCII the values
 printed by the KERNAL. Each comes in two versions, one for each of the C64's
 character sets: upper case with graphics, and mixed lower and upper case.
+ASCII is for the KIM-1's teletype, and has all 128 characters.
 
 The tables cover letters, digits, punctuation, and in the upper case
 encodings pi and the card suits. Other values and characters
@@ -69,6 +70,9 @@ _chrPetsciiMixed = {
    120: 'X',121: 'Y',122: 'Z',
 }
 
+# ASCII: all 128 characters, the control characters too, such as line feed at 10 and return at 13
+_chrAscii = dict(enumerate(bytes(range(128)).decode('ascii')))
+
 
 def _encoding(table: dict[int, str]) -> dict[str, int]:
     """An encoding is a table of characters and their values: the reverse of a table above."""
@@ -80,6 +84,7 @@ ENCODING_SCREEN_UPPER = _encoding(_chrScreenUpper)
 ENCODING_SCREEN_MIXED = _encoding(_chrScreenMixed)
 ENCODING_PETSCII_UPPER = _encoding(_chrPetsciiUpper)
 ENCODING_PETSCII_MIXED = _encoding(_chrPetsciiMixed)
+ENCODING_ASCII = _encoding(_chrAscii)
 
 
 def chr(value: int, encoding: dict[str, int]) -> str | None:

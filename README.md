@@ -12,7 +12,7 @@ Nop Assembler is a multi-pass 6502 assembler for Commodore computers: the C64, C
 - local labels, constants, and zero page variables with `zp()`
 - `.repeat`, `.for` and `.if` blocks, and `.optional` code that is only assembled when it is used
 - named sections, to store code and data in separate areas of memory
-- PETSCII and screen code text encodings, and your own encoding tables
+- PETSCII, screen code and ASCII text encodings, and your own encoding tables
 - import of source and Python files, also into a namespace, such as `spr.draw` or `util.double()`, of binary files, and of SID music on the C64 and C64 DTV
 - built-in symbols for each machine with `-t`, such as its default cpu, hardware registers and KERNAL and BASIC routines, and BASIC lines with their keywords as tokens
 - `.assert`, `.print`, `.warning` and `.error`, to check and report while assembling
@@ -905,6 +905,7 @@ Sets the text encoding used by `.text`, `.string`, `ord()` and `chr()`. The enco
 | `ENCODING_SCREEN_MIXED` | screen codes, lower and upper case character set |
 | `ENCODING_PETSCII_UPPER` | PETSCII, upper case and graphics character set |
 | `ENCODING_PETSCII_MIXED` | PETSCII, lower and upper case character set |
+| `ENCODING_ASCII` | ASCII, all 128 characters, also return `\r` and line feed `\n` |
 
 An encoding is a table of characters and their values, so you can also use your own, e.g. for a custom font:
 ```
@@ -912,7 +913,7 @@ MY_FONT = {"A": 0, "B": 1, " ": 32}
             .encoding MY_FONT
             .text "AB A"
 ```
-Use screen codes for text written directly to screen memory, and PETSCII for text printed with the KERNAL.
+Use screen codes for text written directly to screen memory, PETSCII for text printed with the KERNAL, and ASCII for text printed on the KIM-1's teletype.
 
 ### CPU
 
@@ -1340,7 +1341,7 @@ The `dtv` target, for the C64 DTV2 and DTV3, assembles for `CPU_DTV`. Its extend
             sac #cpuAccumulators(CPU_REGISTER_A, CPU_REGISTER_A)
 ```
 
-The `kim1` target, for MOS's KIM-1, is experimental: it hasn't been tried on an emulator or a real KIM-1 yet. The KIM-1's ROM holds the monitor, the program that runs the keypad, the display, the teletype and the tape. The RAM is at `$0000`-`$03ff`, so a program needs an `.org`, usually `.org PROGRAM_START`. The monitor's zero page, `$ef`-`$ff`, is not for programs. The ROM's NMI and IRQ handlers jump through `MONITOR_NMI_VECTOR` and `MONITOR_IRQ_VECTOR`, which a reset doesn't set, so they are usually set to `MONITOR_ROM_SAVE` first, for the ST key and `brk`. This shows `12 34 56` on the display until GO is pressed:
+The `kim1` target, for MOS's KIM-1, is experimental: it has been tried in the MAME emulator, but not on a real KIM-1 yet. The KIM-1's ROM holds the monitor, the program that runs the keypad, the display, the teletype and the tape. The RAM is at `$0000`-`$03ff`, so a program needs an `.org`, usually `.org PROGRAM_START`. The monitor's zero page, `$ef`-`$ff`, is not for programs. The ROM's NMI and IRQ handlers jump through `MONITOR_NMI_VECTOR` and `MONITOR_IRQ_VECTOR`, which a reset doesn't set, so they are usually set to `MONITOR_ROM_SAVE` first, for the ST key and `brk`. Text for the teletype, printed with `MONITOR_ROM_OUTCH`, is ASCII, so it needs `.encoding ENCODING_ASCII`. This shows `12 34 56` on the display until GO is pressed:
 
 ```
             .org PROGRAM_START

@@ -430,7 +430,11 @@ class TestAssemble(unittest.TestCase):
                                       '.encoding ENCODING_PETSCII_UPPER\n'
                                       '.text "A"\n'
                                       '.encoding ENCODING_PETSCII_MIXED\n'
-                                      '.text "A"\n'), [0x01, 0x41, 0x41, 0x61]) # A in each encoding
+                                      '.text "A"\n'
+                                      '.encoding ENCODING_ASCII\n'
+                                      '.text "A"\n'), [0x01, 0x41, 0x41, 0x61, 0x41]) # A in each encoding
+        self.assertEqual(self._memory('.encoding ENCODING_ASCII\n'
+                                      '.text "a\\r\\n"\n'), [0x61, 0x0d, 0x0a]) # lower case, return and line feed
 
     def testMaxPasses(self):
         """A source with an error that doesn't go away is assembled MAX_PASSES times, the most passes."""
