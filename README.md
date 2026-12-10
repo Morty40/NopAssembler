@@ -921,7 +921,7 @@ Use screen codes for text written directly to screen memory, PETSCII for text pr
 ```
 .cpu cpu
 ```
-Chooses the cpu, and so the instructions, from the next line on. Each pass starts with the cpu given with `--cpu`, or else the target's cpu, `CPU_DEFAULT_TYPE`, or else the 6502, so `.cpu` is usually at the top of the source. `.cpu CPU_DEFAULT_TYPE` goes back to the target's cpu.
+Chooses the cpu, and so the instructions, from the next line on. Each pass starts with the cpu given with `--cpu`, or else the target's cpu, `CPU_DEFAULT`, or else the 6502, so `.cpu` is usually at the top of the source. `.cpu CPU_DEFAULT` goes back to the target's cpu.
 
 | Cpu | Instructions |
 |---|---|
@@ -1281,7 +1281,7 @@ For example `@ldax(message)` loads the address of `message` into A (low byte) an
 |---|---|---|
 | `c64` | `basic.py` | [BASIC 2.0](https://github.com/Morty40/NopAssembler#basic) and `BASIC_START_ADDRESS` (`$0801`) |
 | `c64` | `cia.py` | CIA 1 and 2 registers, `CIA1_...` and `CIA2_...` |
-| `c64` | `cpu.py` | the default cpu, `CPU_DEFAULT_TYPE`: `CPU_6502`, for the 6510 |
+| `c64` | `cpu.py` | the default cpu, `CPU_DEFAULT`: `CPU_6502`, for the 6510 |
 | `c64` | `ioport.py` | the 6510 processor port at `$00` and `$01`, `IO_PORT_DATA_DIRECTION` and `IO_PORT_DATA`, which chooses RAM, ROM or I/O at `$a000`, `$d000` and `$e000` |
 | `c64` | `kernal.py` | KERNAL ROM routines, `KERNAL_ROM_...` |
 | `c64` | `keyboard.py` | keyboard matrix codes, `KEYBOARD_CODE_...` |
@@ -1290,25 +1290,25 @@ For example `@ldax(message)` loads the address of `message` into A (low byte) an
 | `c64` | `sid.py` | SID registers, `SID_...` |
 | `c64` | `vic.py` | VIC-II registers, `VIC_...` |
 | `c16` | `basic.py` | [BASIC 3.5](https://github.com/Morty40/NopAssembler#basic) and `BASIC_START_ADDRESS` (`$1001`) |
-| `c16` | `cpu.py` | the default cpu, `CPU_DEFAULT_TYPE`: `CPU_6502`, for the 7501 or 8501 |
+| `c16` | `cpu.py` | the default cpu, `CPU_DEFAULT`: `CPU_6502`, for the 7501 or 8501 |
 | `c16` | `kernal.py` | KERNAL ROM routines, `KERNAL_ROM_...` |
 | `c16` | `machine.py` | `SCREEN_RAM` and `COLOR_RAM` |
 | `c16` | `ted.py` | TED registers and colors, `TED_...`, and `tedColor(color, luminance)` |
 | `plus4` | | the same files as `c16` |
 | `c128` | `basic.py` | [BASIC 7.0](https://github.com/Morty40/NopAssembler#basic) and `BASIC_START_ADDRESS` (`$1C01`) |
 | `c128` | `cia.py`, `sid.py`, `vic.py`, `ioport.py` | the same as `c64` |
-| `c128` | `cpu.py` | the default cpu, `CPU_DEFAULT_TYPE`: `CPU_6502`, for the 8502 |
+| `c128` | `cpu.py` | the default cpu, `CPU_DEFAULT`: `CPU_6502`, for the 8502 |
 | `c128` | `kernal.py` | KERNAL ROM routines, `KERNAL_ROM_...` |
 | `c128` | `machine.py` | `SCREEN_RAM`, `COLOR_RAM` and `CHAR_ROM`, in 40 columns |
 | `c128` | `mmu.py`, `vdc.py` | MMU and VDC registers, `MMU_...` and `VDC_...` |
 | `vic20` | `basic.py` | [BASIC 2.0](https://github.com/Morty40/NopAssembler#basic) and `BASIC_START_ADDRESS` (`$1001`, without a memory expansion) |
-| `vic20` | `cpu.py` | the default cpu, `CPU_DEFAULT_TYPE`: `CPU_6502` |
+| `vic20` | `cpu.py` | the default cpu, `CPU_DEFAULT`: `CPU_6502` |
 | `vic20` | `kernal.py` | KERNAL ROM routines, `KERNAL_ROM_...`, without `SCINIT`, `IOINIT` and `RAMTAS` |
 | `vic20` | `machine.py` | `SCREEN_RAM` and `COLOR_RAM`, and `SCREEN_RAM_EXPANDED` and `COLOR_RAM_EXPANDED` with 8K or more of memory expansion |
 | `vic20` | `via.py` | VIA 1 and 2 registers, `VIA1_...` and `VIA2_...` |
 | `vic20` | `vic.py` | VIC registers and colors, `VIC_...` |
 | `cx16` | `basic.py` | [BASIC 2.0](https://github.com/Morty40/NopAssembler#basic) and `BASIC_START_ADDRESS` (`$0801`) |
-| `cx16` | `cpu.py` | the default cpu, `CPU_DEFAULT_TYPE`: `CPU_W65C02`, for the WDC 65C02S |
+| `cx16` | `cpu.py` | the default cpu, `CPU_DEFAULT`: `CPU_W65C02`, for the WDC 65C02S |
 | `cx16` | `kernal.py` | the C64's KERNAL ROM routines, `KERNAL_ROM_...`, at the same addresses, and `KERNAL_R0` to `KERNAL_R15`, the 16-bit registers in zero page for the X16's own KERNAL calls |
 | `cx16` | `machine.py` | the bank registers `RAM_BANK` and `ROM_BANK`, the windows `BANKED_RAM` and `BANKED_ROM`, the ROM banks `ROM_BANK_...`, and the zero page free for programs, `ZERO_PAGE_USER` to `ZERO_PAGE_USER_END` |
 | `cx16` | `vera.py` | VERA registers, `VERA_...`, and its VRAM layout, `VERA_VRAM_...` |
@@ -1316,13 +1316,13 @@ For example `@ldax(message)` loads the address of `message` into A (low byte) an
 | `cx16` | `ym2151.py` | the YM2151's ports, `YM2151_ADDRESS` and `YM2151_DATA`, and the numbers of its internal registers, `YM2151_REGISTER_...`, to write to `YM2151_ADDRESS`. For a channel's register add the channel, 0-7, and for an operator's also 8 times the operator, 0-3 |
 | `dtv` | `basic.py`, `cia.py`, `ioport.py`, `kernal.py`, `keyboard.py`, `machine.py`, `music.py` | the same as `c64` |
 | `dtv` | `blitter.py` | the blitter, `BLITTER_...`, which combines two sources into a destination in RAM, with AND, OR, XOR, ADD and the other operations |
-| `dtv` | `cpu.py` | the default cpu, `CPU_DEFAULT_TYPE`: `CPU_DTV`, and the cpu's 16 registers, `CPU_REGISTER_...`, chosen with `sac #cpuAccumulators(write, read)` and `sir #cpuIndexRegisters(y, x)`, and their values, `CPU_ACCESS_...` and `CPU_CONTROL_...` |
+| `dtv` | `cpu.py` | the default cpu, `CPU_DEFAULT`: `CPU_DTV`, and the cpu's 16 registers, `CPU_REGISTER_...`, chosen with `sac #cpuAccumulators(write, read)` and `sir #cpuIndexRegisters(y, x)`, and their values, `CPU_ACCESS_...` and `CPU_CONTROL_...` |
 | `dtv` | `dma.py` | the DMA engine, `DMA_...`, which copies between RAM and flash |
 | `dtv` | `flash.py` | the flash memory, `FLASH_SIZE`, and the commands to program and erase it, `FLASH_COMMAND_...` |
 | `dtv` | `mapper.py` | the memory mapper, `MAPPER_KERNAL` and `MAPPER_BASIC`, which chooses where in RAM or flash the KERNAL and BASIC come from |
 | `dtv` | `sid.py` | the same as `c64`, and `SID_VOICE1_ACCUMULATOR_HI` and `SID_VOICE2_ENVELOPE`. The DTV's SID has no filters |
 | `dtv` | `vic.py` | the same as `c64`, and the extended registers, such as `VIC_EXTENDED`, `VIC_EXTENDED_CONTROL`, the linear counters `VIC_LINEAR_...` and the banks, and the palette, `VIC_PALETTE_COLOR0` to `VIC_PALETTE_COLOR15`, with `VIC_PALETTE_DEFAULT` and `vicColor(chroma, luminance)` |
-| `kim1` | `cpu.py` | the default cpu, `CPU_DEFAULT_TYPE`: `CPU_6502` |
+| `kim1` | `cpu.py` | the default cpu, `CPU_DEFAULT`: `CPU_6502` |
 | `kim1` | `encoding.py` | the default text encoding, `ENCODING_DEFAULT`: `ENCODING_ASCII`, for the teletype |
 | `kim1` | `machine.py` | `PROGRAM_START` (`$0200`), where programs usually start, after zero page and the stack |
 | `kim1` | `monitor.py` | the monitor ROM's routines, `MONITOR_ROM_...`, the keys `MONITOR_ROM_GETKEY` returns, `MONITOR_KEY_...`, the registers it saves in zero page, the display bytes, the teletype's speed, the tape addresses, and the NMI and IRQ vectors in RAM, `MONITOR_NMI_VECTOR` and `MONITOR_IRQ_VECTOR` |

@@ -1143,7 +1143,7 @@ class TestAssemble(unittest.TestCase):
         self.assertEqual(self._assembleForTarget('@ldax($1234)\n'
                                                  '@pushRegisters()\n'
                                                  'lda INTERRUPT_VECTOR_NMI\n').errors, [])
-        for name in ['VIC_BORDER_COLOR', 'KERNAL_ROM', 'BASIC_START_ADDRESS', 'BASIC_TOKEN_SYS', 'basic', 'CHAR_ROM', 'IO_PORT_DATA', 'CPU_DEFAULT_TYPE']:
+        for name in ['VIC_BORDER_COLOR', 'KERNAL_ROM', 'BASIC_START_ADDRESS', 'BASIC_TOKEN_SYS', 'basic', 'CHAR_ROM', 'IO_PORT_DATA', 'CPU_DEFAULT']:
             with self.subTest(name=name):
                 self.assertIn(f"Name '{name}' is not defined", self._assembleForTarget(f'.word {name}\n').errors[0])
 
@@ -1399,7 +1399,7 @@ class TestAssemble(unittest.TestCase):
         the SID's extra registers, the memory mapper, the flash, DMA and the blitter."""
         symbols = {target: self._assembleForTarget('nop\n', target).symbols for target in ['c64', 'dtv']}
         for name, value in symbols['c64'].items():
-            if name.isupper() and name not in ['SOURCE_FOLDER', 'CPU_DEFAULT_TYPE']:
+            if name.isupper() and name not in ['SOURCE_FOLDER', 'CPU_DEFAULT']:
                 with self.subTest(name=name):
                     self.assertEqual(symbols['dtv'][name], value)
         symbols = symbols['dtv']
@@ -1469,18 +1469,18 @@ class TestAssemble(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertNotIn(name, symbols)
 
-    def testCPUDefaultType(self):
-        """Each target has its cpu as CPU_DEFAULT_TYPE, which it assembles for unless a cpu is given."""
+    def testCPUDefault(self):
+        """Each target has its cpu as CPU_DEFAULT, which it assembles for unless a cpu is given."""
         for target, cpu in [('c64', CPU_6502), ('vic20', CPU_6502), ('c16', CPU_6502), ('plus4', CPU_6502), ('c128', CPU_6502), ('cx16', CPU_W65C02), ('dtv', CPU_DTV), ('kim1', CPU_6502)]:
             with self.subTest(target=target):
                 context = self._assembleForTarget('nop\n', target)
-                self.assertIs(context.symbols['CPU_DEFAULT_TYPE'], cpu)
+                self.assertIs(context.symbols['CPU_DEFAULT'], cpu)
                 self.assertIs(context.cpu, cpu)
         self.assertEqual(self._assembleForTarget('wai\n', 'cx16').errors, [])
         self.assertIn('Not an instruction of the 6502: "wai"', self._assembleForTarget('wai\n', 'cx16', CPU_6502).errors[0])
         self.assertIs(self._assembleForTarget('nop\n').cpu, CPU_6502)
         self.assertEqual(self._assembleForTarget('.cpu CPU_6502\n'
-                                                 '.cpu CPU_DEFAULT_TYPE\n'
+                                                 '.cpu CPU_DEFAULT\n'
                                                  'wai\n', 'cx16').errors, [])
 
     def testEncodingDefault(self):

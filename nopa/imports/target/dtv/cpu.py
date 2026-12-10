@@ -5,7 +5,7 @@ and sir #$nm makes register n y and register m x, see cpuAccumulators and cpuInd
 control the cpu and the memory, e.g. sac #$a0, lda #$10, sac #$00 moves the zero page to $1000.
 """
 
-CPU_DEFAULT_TYPE = CPU_DTV # the DTV's 6510
+CPU_DEFAULT = CPU_DTV # the DTV's 6510
 
 CPU_REGISTER_A         = 0
 CPU_REGISTER_Y         = 1
