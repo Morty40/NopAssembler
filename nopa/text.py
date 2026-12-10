@@ -6,8 +6,8 @@ printed by the KERNAL. Each comes in two versions, one for each of the C64's
 character sets: upper case with graphics, and mixed lower and upper case.
 ASCII is for the KIM-1's teletype, and has all 128 characters.
 
-The tables cover letters, digits, punctuation, and in the upper case
-encodings pi and the card suits. Other values and characters
+The Commodore tables cover letters, digits, punctuation, and in the upper
+case encodings pi and the card suits. Other values and characters
 are not in an encoding, and chr() and ord() return None for them.
 """
 

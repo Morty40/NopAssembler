@@ -12,6 +12,8 @@ MONITOR_DISPLAY_DATA       = 0xf9   # the right two digits
 MONITOR_DISPLAY_ADDRESS_LO = 0xfa   # the middle two digits
 MONITOR_DISPLAY_ADDRESS_HI = 0xfb   # the left two digits
 
+MONITOR_TTY_BIT_TIME_LO    = 0x17f2 # the teletype's speed, which a reset measures from the first key typed on it:
+MONITOR_TTY_BIT_TIME_HI    = 0x17f3 #  set it to print without that, e.g. $001a for 2400 baud
 MONITOR_TAPE_START_LO      = 0x17f5 # the first address saved to tape
 MONITOR_TAPE_START_HI      = 0x17f6
 MONITOR_TAPE_END_LO        = 0x17f7 # the address after the last one saved
@@ -38,7 +40,7 @@ MONITOR_ROM_CRLF           = 0x1e2f # teletype: print a carriage return and line
 MONITOR_ROM_PRTBYT         = 0x1e3b # teletype: print a as two hex digits
 MONITOR_ROM_GETCH          = 0x1e5a # teletype: read a character into a
 MONITOR_ROM_OUTSP          = 0x1e9e # teletype: print a space
-MONITOR_ROM_OUTCH          = 0x1ea0 # teletype: print the character in a
+MONITOR_ROM_OUTCH          = 0x1ea0 # teletype: print the character in a, at MONITOR_TTY_BIT_TIME_LO and _HI
 MONITOR_ROM_AK             = 0x1efe # keypad: a is 0 when no key is pressed
 MONITOR_ROM_SCAND          = 0x1f19 # display MONITOR_DISPLAY_ADDRESS_LO and _HI, and the byte there
 MONITOR_ROM_SCANDS         = 0x1f1f # display MONITOR_DISPLAY_ADDRESS_LO, _HI and MONITOR_DISPLAY_DATA, once
