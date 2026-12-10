@@ -12,6 +12,7 @@ from .. import directives
 from ..context import Context
 from ..assemble import assembleFile, MAX_PASSES, TARGETS
 from ..cpu import CPU, CPU_6502, CPU_W65C02, CPU_DTV
+from ..text import ENCODING_ASCII, ENCODING_SCREEN_UPPER
 
 
 class TestAssemble(unittest.TestCase):
@@ -1481,6 +1482,19 @@ class TestAssemble(unittest.TestCase):
         self.assertEqual(self._assembleForTarget('.cpu CPU_6502\n'
                                                  '.cpu CPU_DEFAULT_TYPE\n'
                                                  'wai\n', 'cx16').errors, [])
+
+    def testEncodingDefault(self):
+        """Each pass starts with ENCODING_DEFAULT: ASCII for the kim1 target, for its teletype, and screen codes for the others."""
+        for target, encoding in [(None, ENCODING_SCREEN_UPPER), ('c64', ENCODING_SCREEN_UPPER), ('cx16', ENCODING_SCREEN_UPPER), ('kim1', ENCODING_ASCII)]:
+            with self.subTest(target=target):
+                self.assertIs(self._assembleForTarget('nop\n', target).symbols['ENCODING_DEFAULT'], encoding)
+        self.assertEqual(self._memory('.text "A"\n', 'c64'), [0x01])
+        self.assertEqual(self._memory('.text "Aa\\r\\n"\n'
+                                      '.byte ord("A")\n'
+                                      '.encoding ENCODING_SCREEN_UPPER\n' # would leak into the next pass
+                                      '.text "A"\n'
+                                      '.encoding ENCODING_DEFAULT\n'
+                                      '.text "A"\n', 'kim1'), [0x41, 0x61, 0x0d, 0x0a, 0x41, 0x01, 0x41])
 
     def testTargetOnlyHasItsOwnImports(self):
         """The imports of one target are not available in another."""

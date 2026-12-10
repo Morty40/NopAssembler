@@ -47,7 +47,8 @@ def assembleFile(inFile: str, target: str | None = None, cpu: CPU | None = None,
     """Assemble inFile. Returns the context of the last pass: memory, symbols, messages and errors,
     for the caller to use, e.g. to save the memory to a file. The target is one of TARGETS,
     whose imports are added to the generic ones. Each pass starts with the cpu, which .cpu can change:
-    by default the target's CPU_DEFAULT_TYPE, or the 6502 without a target.
+    by default the target's CPU_DEFAULT_TYPE, or the 6502 without a target,
+    and with the encoding ENCODING_DEFAULT, which .encoding can change.
     The defines, {name: expression}, are assigned before the source, so upper case names are constants.
     Raises OSError if inFile can't be read, and ValueError for an unknown target.
 
@@ -65,6 +66,7 @@ def assembleFile(inFile: str, target: str | None = None, cpu: CPU | None = None,
         'ENCODING_PETSCII_UPPER': text.ENCODING_PETSCII_UPPER,
         'ENCODING_PETSCII_MIXED': text.ENCODING_PETSCII_MIXED,
         'ENCODING_ASCII': text.ENCODING_ASCII,
+        'ENCODING_DEFAULT': text.ENCODING_SCREEN_UPPER, # a target can have another
         'CPU_6502': CPU_6502,
         'CPU_65C02': CPU_65C02,
         'CPU_R65C02': CPU_R65C02,
@@ -93,6 +95,7 @@ def assembleFile(inFile: str, target: str | None = None, cpu: CPU | None = None,
         context.currentAddress = DEFAULT_ORIGIN
         context.path = path
         context.cpu = cpu
+        context.encoding = symbols['ENCODING_DEFAULT']
         context.lastReferences = lastReferences
         symbols['has'] = lambda text: instructions.has(text, context)
 

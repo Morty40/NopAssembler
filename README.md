@@ -897,15 +897,15 @@ entries:    .wordfill 41, lambda n: copyEnd - 6 * n
 ```
 .encoding encoding
 ```
-Sets the text encoding used by `.text`, `.string`, `ord()` and `chr()`. The encoding stays in effect until the next `.encoding`.
+Sets the text encoding used by `.text`, `.string`, `ord()` and `chr()`. The encoding stays in effect until the next `.encoding`. Each pass starts with the target's encoding, `ENCODING_DEFAULT`: ASCII for the `kim1` target, and screen codes for the others and without a target. `.encoding ENCODING_DEFAULT` goes back to it.
 
 | Encoding | Description |
 |---|---|
-| `ENCODING_SCREEN_UPPER` | screen codes, upper case and graphics character set (default) |
+| `ENCODING_SCREEN_UPPER` | screen codes, upper case and graphics character set (default, except on `kim1`) |
 | `ENCODING_SCREEN_MIXED` | screen codes, lower and upper case character set |
 | `ENCODING_PETSCII_UPPER` | PETSCII, upper case and graphics character set |
 | `ENCODING_PETSCII_MIXED` | PETSCII, lower and upper case character set |
-| `ENCODING_ASCII` | ASCII, all 128 characters, also return `\r` and line feed `\n` |
+| `ENCODING_ASCII` | ASCII, all 128 characters, also return `\r` and line feed `\n` (default on `kim1`) |
 
 An encoding is a table of characters and their values, so you can also use your own, e.g. for a custom font:
 ```
@@ -1323,6 +1323,7 @@ For example `@ldax(message)` loads the address of `message` into A (low byte) an
 | `dtv` | `sid.py` | the same as `c64`, and `SID_VOICE1_ACCUMULATOR_HI` and `SID_VOICE2_ENVELOPE`. The DTV's SID has no filters |
 | `dtv` | `vic.py` | the same as `c64`, and the extended registers, such as `VIC_EXTENDED`, `VIC_EXTENDED_CONTROL`, the linear counters `VIC_LINEAR_...` and the banks, and the palette, `VIC_PALETTE_COLOR0` to `VIC_PALETTE_COLOR15`, with `VIC_PALETTE_DEFAULT` and `vicColor(chroma, luminance)` |
 | `kim1` | `cpu.py` | the default cpu, `CPU_DEFAULT_TYPE`: `CPU_6502` |
+| `kim1` | `encoding.py` | the default text encoding, `ENCODING_DEFAULT`: `ENCODING_ASCII`, for the teletype |
 | `kim1` | `machine.py` | `PROGRAM_START` (`$0200`), where programs usually start, after zero page and the stack |
 | `kim1` | `monitor.py` | the monitor ROM's routines, `MONITOR_ROM_...`, the keys `MONITOR_ROM_GETKEY` returns, `MONITOR_KEY_...`, the registers it saves in zero page, the display bytes, the teletype's speed, the tape addresses, and the NMI and IRQ vectors in RAM, `MONITOR_NMI_VECTOR` and `MONITOR_IRQ_VECTOR` |
 | `kim1` | `rriot.py` | the registers of the two 6530 RRIOTs, the 6530-003, `RRIOT003_...`, free for programs, and the 6530-002, `RRIOT002_...`, which the monitor uses: their I/O ports and timers |
@@ -1341,7 +1342,7 @@ The `dtv` target, for the C64 DTV2 and DTV3, assembles for `CPU_DTV`. Its extend
             sac #cpuAccumulators(CPU_REGISTER_A, CPU_REGISTER_A)
 ```
 
-The `kim1` target, for MOS's KIM-1, is experimental: it has been tried in the MAME emulator, but not on a real KIM-1 yet. The KIM-1's ROM holds the monitor, the program that runs the keypad, the display, the teletype and the tape. The RAM is at `$0000`-`$03ff`, so a program needs an `.org`, usually `.org PROGRAM_START`. The monitor's zero page, `$ef`-`$ff`, is not for programs. The ROM's NMI and IRQ handlers jump through `MONITOR_NMI_VECTOR` and `MONITOR_IRQ_VECTOR`, which a reset doesn't set, so they are usually set to `MONITOR_ROM_SAVE` first, for the ST key and `brk`. Text for the teletype, printed with `MONITOR_ROM_OUTCH`, is ASCII, so it needs `.encoding ENCODING_ASCII`. `MONITOR_ROM_OUTCH` prints at the speed in `MONITOR_TTY_BIT_TIME_LO` and `_HI`, which a reset measures from the first key typed on the teletype, so a program started otherwise sets it first, e.g. to `$001a` for 2400 baud. This shows `12 34 56` on the display until GO is pressed:
+The `kim1` target, for MOS's KIM-1, is experimental: it has been tried in the MAME emulator, but not on a real KIM-1 yet. The KIM-1's ROM holds the monitor, the program that runs the keypad, the display, the teletype and the tape. The RAM is at `$0000`-`$03ff`, so a program needs an `.org`, usually `.org PROGRAM_START`. The monitor's zero page, `$ef`-`$ff`, is not for programs. The ROM's NMI and IRQ handlers jump through `MONITOR_NMI_VECTOR` and `MONITOR_IRQ_VECTOR`, which a reset doesn't set, so they are usually set to `MONITOR_ROM_SAVE` first, for the ST key and `brk`. Text for the teletype, printed with `MONITOR_ROM_OUTCH`, is ASCII, the target's default encoding. `MONITOR_ROM_OUTCH` prints at the speed in `MONITOR_TTY_BIT_TIME_LO` and `_HI`, which a reset measures from the first key typed on the teletype, so a program started otherwise sets it first, e.g. to `$001a` for 2400 baud. This shows `12 34 56` on the display until GO is pressed:
 
 ```
             .org PROGRAM_START
