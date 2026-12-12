@@ -420,7 +420,7 @@ All 56 documented 6502 instructions are supported. Mnemonics are written in lowe
 | indirect indexed | `lda (address),y` |
 | relative | `bne label` |
 
-The zero page form is chosen automatically when the address is below `$100` and the instruction has a zero page form. A branch to a destination out of range is an error, and `jmp (address)` with the address on a page boundary (`$xxff`) gives a warning, as the 6502 does not cross the page. The 65C02 does, so there is no warning with `.cpu CPU_65C02`.
+The zero page form is chosen automatically when the address is below `$100` and the instruction has a zero page form. A branch to a destination out of range is an error, which the [long branches](https://github.com/Morty40/NopAssembler#built-in-symbols) such as `@longBeq(target)` avoid, and `jmp (address)` with the address on a page boundary (`$xxff`) gives a warning, as the 6502 does not cross the page. The 65C02 does, so there is no warning with `.cpu CPU_65C02`.
 
 The accumulator mode of `asl`, `lsr`, `rol` and `ror` is written without an operand. The `asl a` syntax of some other assemblers is not supported: the operand `a` is an expression like any other, so `asl a` uses a symbol named `a` as a zero page or absolute address.
 
@@ -1267,6 +1267,7 @@ The Python files in `nopa/imports/` are always imported, and are not specific to
 
 | File | Contents |
 |---|---|
+| `branch.py` | generators: `longBeq(target)`, `longBne(target)`, `longBcc(target)`, `longBcs(target)`, `longBmi(target)`, `longBpl(target)`, `longBvc(target)`, `longBvs(target)` |
 | `stack.py` | `STACK_ADDRESS`, and generators: `pushRegisters()`, `pullRegisters()`, `storeRegisters(restore)`, `restoreRegisters()` |
 | `utility.py` | generators: `nop(n)`, `ldax(value)`, `lday(value)`, `ldxy(value)`, `stax(address)`, `stay(address)`, `stxy(address)`, `incWord(address)`, `shiftLeftWord(address)`, `shiftRightWord(address)` |
 | `vector.py` | interrupt vectors, `INTERRUPT_VECTOR_...` |
@@ -1281,6 +1282,14 @@ For example `@ldax(message)` loads the address of `message` into A (low byte) an
 `@incWord(pointer)` adds 1 to the 16-bit value in memory at `pointer`. It changes no registers, and Z is set if the value becomes 0.
 
 `@shiftLeftWord(pointer)` and `@shiftRightWord(pointer)` shift the unsigned 16-bit value in memory at `pointer` by 1 bit. They change no registers, and the bit shifted out goes to C. Use [`.repeat`](https://github.com/Morty40/NopAssembler#repeat-end) to shift by more bits.
+
+`@longBeq(target)` and the other long branches reach any address. They are plain branches if the target is near, or else the opposite branch over a `jmp`, e.g. for `@longBeq(finished)`:
+
+```
+            bne _notTaken
+            jmp finished
+_notTaken:
+```
 
 `SOURCE_FOLDER` is the folder of the main source file, for generators that read files.
 

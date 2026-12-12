@@ -8,6 +8,7 @@ What's new in Nop Assembler.
 - `ldax`, `lday` and `ldxy` can load a 16-bit value from memory, e.g. `@ldax(address=pointer)`
 - the generator `incWord(address)`, which adds 1 to a 16-bit value in memory
 - the generators `shiftLeftWord(address)` and `shiftRightWord(address)`, which shift a 16-bit value in memory by 1 bit
+- generators for branches to any distance: `longBeq(target)`, `longBne`, `longBcc`, `longBcs`, `longBmi`, `longBpl`, `longBvc` and `longBvs`
 
 ## [0.3.0] - 2026-12-11
 

@@ -1182,6 +1182,32 @@ class TestAssemble(unittest.TestCase):
             with self.subTest(call=call):
                 self.assertEqual(self._memory(f'.org $1000\n@{call}\nlater:\n'), expected)
 
+    def testLongBranch(self):
+        """The long branches are plain branches if the target is near, or else the opposite branch over a jmp."""
+        for name, opcode, opposite in [('longBpl', 0x10, 0x30), ('longBmi', 0x30, 0x10),
+                                       ('longBvc', 0x50, 0x70), ('longBvs', 0x70, 0x50),
+                                       ('longBcc', 0x90, 0xb0), ('longBcs', 0xb0, 0x90),
+                                       ('longBne', 0xd0, 0xf0), ('longBeq', 0xf0, 0xd0)]:
+            for target, expected in [('$0f82', [opcode, 0x80]),                     # the nearest and farthest, both ways
+                                     ('$0f81', [opposite, 0x03, 0x4c, 0x81, 0x0f]),
+                                     ('$1081', [opcode, 0x7f]),
+                                     ('$1082', [opposite, 0x03, 0x4c, 0x82, 0x10])]:
+                with self.subTest(name=name, target=target):
+                    self.assertEqual(self._memory(f'.org $1000\n@{name}({target})\n'), expected)
+
+    def testLongBranchLater(self):
+        """A long branch to a label defined later is short if it reaches, and branches can push each other out of reach."""
+        for size, expected in [(127, [0xf0, 0x7f]), (128, [0xd0, 0x03, 0x4c, 0x85, 0x10])]:
+            with self.subTest(size=size):
+                self.assertEqual(self._memory(f'.org $1000\n@longBeq(later)\n.repeat {size}\nnop\n.end\nlater:\n'),
+                                 expected + [0xea] * size)
+        self.assertEqual(self._memory('.org $1000\n'
+                                      '@longBeq(first)\n'      # reaches first only if the next one is short
+                                      '@longBne(second)\n'
+                                      '.repeat 125\nnop\n.end\n'
+                                      'first: .repeat 3\nnop\n.end\n'
+                                      'second:\n'), [0xd0, 0x03, 0x4c, 0x87, 0x10, 0xf0, 0x03, 0x4c, 0x8a, 0x10] + [0xea] * 128)
+
     def testBasicVersions(self):
         """Each target has the BASIC version of its machine: its tokens, and the keywords @basic.line converts."""
         for target, graphic in [('c64', None), ('vic20', None), ('c16', 0xde), ('plus4', 0xde), ('c128', 0xde), ('cx16', None), ('dtv', None)]:
