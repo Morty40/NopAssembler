@@ -1147,6 +1147,23 @@ class TestAssemble(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertIn(f"Name '{name}' is not defined", self._assembleForTarget(f'.word {name}\n').errors[0])
 
+    def testLoadWord(self):
+        """ldax, lday and ldxy load a value, or with address= the word in memory, also from a label defined later."""
+        for call, expected in [('ldax($1234)',           [0xa9, 0x34, 0xa2, 0x12]),             # lda #, ldx #
+                               ('lday($1234)',           [0xa9, 0x34, 0xa0, 0x12]),             # lda #, ldy #
+                               ('ldxy($1234)',           [0xa2, 0x34, 0xa0, 0x12]),             # ldx #, ldy #
+                               ('ldax($1212)',           [0xa9, 0x12, 0xaa]),                   # lda #, tax
+                               ('lday($1212)',           [0xa9, 0x12, 0xa8]),                   # lda #, tay
+                               ('ldax(address=$fb)',     [0xa5, 0xfb, 0xa6, 0xfc]),             # zero page
+                               ('lday(address=$fb)',     [0xa5, 0xfb, 0xa4, 0xfc]),
+                               ('ldxy(address=$fb)',     [0xa6, 0xfb, 0xa4, 0xfc]),
+                               ('ldax(address=0)',       [0xa5, 0x00, 0xa6, 0x01]),             # 0 is an address too
+                               ('ldax(address=later)',   [0xad, 0x06, 0x10, 0xae, 0x07, 0x10]), # absolute
+                               ('lday(address=later)',   [0xad, 0x06, 0x10, 0xac, 0x07, 0x10]),
+                               ('ldxy(address=later)',   [0xae, 0x06, 0x10, 0xac, 0x07, 0x10])]:
+            with self.subTest(call=call):
+                self.assertEqual(self._memory(f'.org $1000\n@{call}\nlater:\n'), expected)
+
     def testBasicVersions(self):
         """Each target has the BASIC version of its machine: its tokens, and the keywords @basic.line converts."""
         for target, graphic in [('c64', None), ('vic20', None), ('c16', 0xde), ('plus4', 0xde), ('c128', 0xde), ('cx16', None), ('dtv', None)]:

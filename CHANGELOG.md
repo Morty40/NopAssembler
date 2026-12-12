@@ -4,6 +4,9 @@ What's new in Nop Assembler.
 
 ## [Unreleased]
 
+### Added
+- `ldax`, `lday` and `ldxy` can load a 16-bit value from memory, e.g. `@ldax(address=pointer)`
+
 ## [0.3.0] - 2026-12-11
 
 ### Added
