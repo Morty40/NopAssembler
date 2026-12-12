@@ -1268,7 +1268,7 @@ The Python files in `nopa/imports/` are always imported, and are not specific to
 | File | Contents |
 |---|---|
 | `stack.py` | `STACK_ADDRESS`, and generators: `pushRegisters()`, `pullRegisters()`, `storeRegisters(restore)`, `restoreRegisters()` |
-| `utility.py` | generators: `nop(n)`, `ldax(value)`, `lday(value)`, `ldxy(value)`, `stax(address)`, `stay(address)`, `stxy(address)`, `incWord(address)` |
+| `utility.py` | generators: `nop(n)`, `ldax(value)`, `lday(value)`, `ldxy(value)`, `stax(address)`, `stay(address)`, `stxy(address)`, `incWord(address)`, `shiftLeftWord(address)`, `shiftRightWord(address)` |
 | `vector.py` | interrupt vectors, `INTERRUPT_VECTOR_...` |
 
 For example `@ldax(message)` loads the address of `message` into A (low byte) and X (high byte). With `address=`, `ldax`, `lday` and `ldxy` load the 16-bit value in memory at that address instead:
@@ -1279,6 +1279,8 @@ For example `@ldax(message)` loads the address of `message` into A (low byte) an
 ```
 
 `@incWord(pointer)` adds 1 to the 16-bit value in memory at `pointer`. It changes no registers, and Z is set if the value becomes 0.
+
+`@shiftLeftWord(pointer)` and `@shiftRightWord(pointer)` shift the unsigned 16-bit value in memory at `pointer` by 1 bit. They change no registers, and the bit shifted out goes to C. Use [`.repeat`](https://github.com/Morty40/NopAssembler#repeat-end) to shift by more bits.
 
 `SOURCE_FOLDER` is the folder of the main source file, for generators that read files.
 

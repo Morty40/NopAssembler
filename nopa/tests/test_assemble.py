@@ -1173,6 +1173,15 @@ class TestAssemble(unittest.TestCase):
         self.assertEqual(self._memory('@incWord($fb)\n'
                                       '@incWord($fb)\n'), [0xe6, 0xfb, 0xd0, 0x02, 0xe6, 0xfc] * 2) # with their own labels
 
+    def testShiftWord(self):
+        """shiftLeftWord and shiftRightWord shift a 16-bit value in memory, with the carry between its bytes."""
+        for call, expected in [('shiftLeftWord($fb)',    [0x06, 0xfb, 0x26, 0xfc]),               # asl low, rol high
+                               ('shiftRightWord($fb)',   [0x46, 0xfc, 0x66, 0xfb]),               # lsr high, ror low
+                               ('shiftLeftWord(later)',  [0x0e, 0x06, 0x10, 0x2e, 0x07, 0x10]),   # absolute
+                               ('shiftRightWord(later)', [0x4e, 0x07, 0x10, 0x6e, 0x06, 0x10])]:
+            with self.subTest(call=call):
+                self.assertEqual(self._memory(f'.org $1000\n@{call}\nlater:\n'), expected)
+
     def testBasicVersions(self):
         """Each target has the BASIC version of its machine: its tokens, and the keywords @basic.line converts."""
         for target, graphic in [('c64', None), ('vic20', None), ('c16', 0xde), ('plus4', 0xde), ('c128', 0xde), ('cx16', None), ('dtv', None)]:
