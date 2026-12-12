@@ -1164,6 +1164,15 @@ class TestAssemble(unittest.TestCase):
             with self.subTest(call=call):
                 self.assertEqual(self._memory(f'.org $1000\n@{call}\nlater:\n'), expected)
 
+    def testIncWord(self):
+        """incWord adds 1 to a 16-bit value in memory: the high byte only changes when the low byte becomes 0."""
+        for call, expected in [('incWord($fb)',   [0xe6, 0xfb, 0xd0, 0x02, 0xe6, 0xfc]),              # inc, bne, inc
+                               ('incWord(later)', [0xee, 0x08, 0x10, 0xd0, 0x03, 0xee, 0x09, 0x10])]: # absolute
+            with self.subTest(call=call):
+                self.assertEqual(self._memory(f'.org $1000\n@{call}\nlater:\n'), expected)
+        self.assertEqual(self._memory('@incWord($fb)\n'
+                                      '@incWord($fb)\n'), [0xe6, 0xfb, 0xd0, 0x02, 0xe6, 0xfc] * 2) # with their own labels
+
     def testBasicVersions(self):
         """Each target has the BASIC version of its machine: its tokens, and the keywords @basic.line converts."""
         for target, graphic in [('c64', None), ('vic20', None), ('c16', 0xde), ('plus4', 0xde), ('c128', 0xde), ('cx16', None), ('dtv', None)]:

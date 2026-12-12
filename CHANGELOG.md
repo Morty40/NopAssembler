@@ -6,6 +6,7 @@ What's new in Nop Assembler.
 
 ### Added
 - `ldax`, `lday` and `ldxy` can load a 16-bit value from memory, e.g. `@ldax(address=pointer)`
+- the generator `incWord(address)`, which adds 1 to a 16-bit value in memory
 
 ## [0.3.0] - 2026-12-11
 

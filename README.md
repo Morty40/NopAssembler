@@ -1268,7 +1268,7 @@ The Python files in `nopa/imports/` are always imported, and are not specific to
 | File | Contents |
 |---|---|
 | `stack.py` | `STACK_ADDRESS`, and generators: `pushRegisters()`, `pullRegisters()`, `storeRegisters(restore)`, `restoreRegisters()` |
-| `utility.py` | generators: `nop(n)`, `ldax(value)`, `lday(value)`, `ldxy(value)`, `stax(address)`, `stay(address)`, `stxy(address)` |
+| `utility.py` | generators: `nop(n)`, `ldax(value)`, `lday(value)`, `ldxy(value)`, `stax(address)`, `stay(address)`, `stxy(address)`, `incWord(address)` |
 | `vector.py` | interrupt vectors, `INTERRUPT_VECTOR_...` |
 
 For example `@ldax(message)` loads the address of `message` into A (low byte) and X (high byte). With `address=`, `ldax`, `lday` and `ldxy` load the 16-bit value in memory at that address instead:
@@ -1277,6 +1277,8 @@ For example `@ldax(message)` loads the address of `message` into A (low byte) an
 @ldax(message)          ; lda #lo(message), ldx #hi(message)
 @ldax(address=pointer)  ; lda pointer, ldx pointer + 1
 ```
+
+`@incWord(pointer)` adds 1 to the 16-bit value in memory at `pointer`. It changes no registers, and Z is set if the value becomes 0.
 
 `SOURCE_FOLDER` is the folder of the main source file, for generators that read files.
 
